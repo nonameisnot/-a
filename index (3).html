@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Form Kiểm Tra Địa Lí 12 – Cuối Kỳ I (2026 – 2027)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    .data-table th, .data-table td {
+      border: 1px solid #cbd5e1;
+      padding: 0.5rem 0.75rem;
+      text-align: center;
+    }
+    .data-table th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .data-table td:first-child, .data-table th:first-child {
+      text-align: left;
+    }
+    .option-btn {
+      transition: all 0.15s ease;
+    }
+    .toast-enter {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+  <!-- Sticky Top Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+            Đề Cương Ôn Tập Địa Lí 12 – Cuối Kỳ I
+          </h1>
+          <p class="text-xs text-slate-500">Năm học 2026 – 2027 • 36 TN + 5 Đúng/Sai + 10 Trả lời ngắn + 2 Tự luận</p>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold">
+          <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700" title="Số ý đã làm">
+            Đã làm: <span id="stat-answered">0</span>/<span id="stat-total">66</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Đúng: <span id="stat-correct">0</span>
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+            Sai: <span id="stat-wrong">0</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2.5">
+        <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Controls Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5 pt-2 border-t border-slate-100">
+        <!-- Mode Toggle -->
+        <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-medium" role="group" aria-label="Chế độ chấm">
+          <button id="btn-mode-instant" type="button" class="px-2.5 py-1.5 rounded-md transition-colors">
+            Làm tới đâu chấm tới đó
+          </button>
+          <button id="btn-mode-exam" type="button" class="px-2.5 py-1.5 rounded-md transition-colors">
+            Nộp bài mới chấm
+          </button>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+          <button id="btn-shuffle" type="button" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+            Trộn đề &amp; đáp án
+          </button>
+          <button id="btn-restore" type="button" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition-colors hidden">
+            Thứ tự gốc
+          </button>
+          <button id="btn-filter-wrong" type="button" class="px-2.5 py-1.5 rounded-lg bg-white text-rose-700 hover:bg-rose-50 border border-rose-200 transition-colors">
+            Chỉ xem câu sai (<span id="wrong-badge-count">0</span>)
+          </button>
+          <button id="btn-submit-exam" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-colors hidden">
+            Nộp bài
+          </button>
+          <button id="btn-reset" type="button" class="px-2.5 py-1.5 rounded-lg bg-white text-slate-600 hover:bg-slate-100 border border-slate-300 transition-colors">
+            Làm lại
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Tabs -->
+      <div class="flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-0.5 text-xs font-medium" id="section-tabs">
+        <button type="button" data-part="all" class="part-tab shrink-0 px-3 py-1.5 rounded-full border transition-colors">Tất cả</button>
+        <button type="button" data-part="part1" class="part-tab shrink-0 px-3 py-1.5 rounded-full border transition-colors">Phần I: Trắc nghiệm (36)</button>
+        <button type="button" data-part="part2" class="part-tab shrink-0 px-3 py-1.5 rounded-full border transition-colors">Phần II: Đúng - Sai (5)</button>
+        <button type="button" data-part="part3" class="part-tab shrink-0 px-3 py-1.5 rounded-full border transition-colors">Phần III: Trả lời ngắn (10)</button>
+        <button type="button" data-part="part4" class="part-tab shrink-0 px-3 py-1.5 rounded-full border transition-colors">Phần IV: Tự luận (2)</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Exam Result Banner (shown after submitting in Exam Mode) -->
+  <div id="result-banner" class="max-w-4xl mx-auto px-3 sm:px-6 mt-4 hidden">
+    <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white rounded-2xl p-4 sm:p-5 shadow-md flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs uppercase tracking-wider text-indigo-100 font-semibold">Kết quả bài làm</div>
+        <div class="text-2xl sm:text-3xl font-extrabold mt-0.5" id="result-score-text">0 / 66 ý đúng</div>
+        <div class="text-xs sm:text-sm text-indigo-100 mt-1" id="result-breakdown-text"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-banner-wrong" type="button" class="px-3.5 py-2 rounded-xl bg-white text-indigo-700 font-semibold text-xs sm:text-sm hover:bg-indigo-50 transition-colors">
+          Xem câu sai
+        </button>
+        <button id="btn-banner-retry" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-500/40 text-white border border-white/30 font-semibold text-xs sm:text-sm hover:bg-indigo-500/60 transition-colors">
+          Làm lại từ đầu
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="quiz-container" class="max-w-4xl mx-auto px-3 sm:px-6 mt-5 space-y-6"></main>
+
+  <!-- Bottom Submit Bar for Exam Mode -->
+  <div id="bottom-submit-wrap" class="max-w-4xl mx-auto px-3 sm:px-6 mt-8 hidden">
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div class="text-sm text-slate-600">
+        Bạn đang ở chế độ <strong>Nộp bài mới chấm</strong>. Kiểm tra lại các câu rồi bấm nộp bài để xem đáp án và giải thích chi tiết.
+      </div>
+      <button id="btn-submit-exam-bottom" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 shadow-sm transition-colors">
+        Nộp bài &amp; Chấm điểm
+      </button>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="reset-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200">
+      <h2 class="text-base font-bold text-slate-900">Làm lại toàn bộ bài?</h2>
+      <p class="text-sm text-slate-600 mt-1.5">Tất cả đáp án bạn đã chọn và nhập sẽ được xóa để bắt đầu lượt luyện tập mới.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100">Hủy</button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 rounded-lg text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700">Xóa &amp; Làm lại</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-lg hidden"></div>
+
+  <script>
+    const STORAGE_KEY = 'dialy12_ck1_2026_quiz_v1';
+
+    // ==================== DATA ====================
+    const PART1_ORIGIN = [
+      {
+        id: 'p1_1', num: 1,
+        question: 'Vị trí địa lí của nước ta nằm ở',
+        options: [
+          { key: 'A', text: 'phía tây của Thái Bình Dương, trên bán đảo Đông Dương.' },
+          { key: 'B', text: 'rìa phía đông của bán đảo Đông Dương, gần trung tâm Đông Nam Á.' },
+          { key: 'C', text: 'khu vực ôn đới lục địa, tiếp giáp với vùng biển rộng lớn.' },
+          { key: 'D', text: 'trung tâm của lục địa Á - Âu, hoàn toàn nằm ở bán cầu Bắc.' }
+        ],
+        answer: 'B',
+        explain: 'Việt Nam nằm ở rìa phía đông của bán đảo Đông Dương, gần trung tâm khu vực Đông Nam Á.'
+      },
+      {
+        id: 'p1_2', num: 2,
+        question: 'Sự phân hóa thiên nhiên theo độ cao ở nước ta biểu hiện rõ qua các thành phần',
+        options: [
+          { key: 'A', text: 'khí hậu, đất đai, sinh vật.' },
+          { key: 'B', text: 'sông ngòi, đất đai, khí hậu.' },
+          { key: 'C', text: 'sinh vật, đất đai, sông ngòi.' },
+          { key: 'D', text: 'khí hậu, sinh vật, sông ngòi.' }
+        ],
+        answer: 'A',
+        explain: 'Phân hóa theo độ cao tạo thành 3 đai cao biểu hiện rõ nhất qua sự thay đổi của khí hậu, đất và sinh vật.'
+      },
+      {
+        id: 'p1_3', num: 3,
+        question: 'Biểu hiện của sự suy thoái tài nguyên đất ở khu vực đồi núi nước ta là',
+        options: [
+          { key: 'A', text: 'nhiễm mặn.' },
+          { key: 'B', text: 'nhiễm phèn.' },
+          { key: 'C', text: 'glây hóa.' },
+          { key: 'D', text: 'xói mòn.' }
+        ],
+        answer: 'D',
+        explain: 'Ở khu vực đồi núi, đất bị suy thoái chủ yếu do xói mòn, rửa trôi và bạc màu; nhiễm mặn, nhiễm phèn, glây hóa xảy ra ở đồng bằng.'
+      },
+      {
+        id: 'p1_4', num: 4,
+        question: 'Dân số nước ta hiện nay có đặc điểm nào sau đây?',
+        options: [
+          { key: 'A', text: 'Quy mô dân số nhỏ và tốc độ gia tăng dân số rất nhanh.' },
+          { key: 'B', text: 'Phân bố dân cư đồng đều giữa vùng đồng bằng và miền núi.' },
+          { key: 'C', text: 'Quy mô dân số đông, đứng thứ ba trong khu vực Đông Nam Á.' },
+          { key: 'D', text: 'Tỉ lệ dân thành thị chiếm phần lớn trong tổng số dân cả nước.' }
+        ],
+        answer: 'C',
+        explain: 'Việt Nam có quy mô dân số đông (hơn 100 triệu người), đứng thứ 3 Đông Nam Á (sau Indonesia và Philippines).'
+      },
+      {
+        id: 'p1_5', num: 5,
+        question: 'Nguồn lao động nước ta hiện nay có đặc điểm nào sau đây?',
+        options: [
+          { key: 'A', text: 'Dồi dào, tăng nhanh và phân bố đồng đều giữa các vùng.' },
+          { key: 'B', text: 'Cần cù, sáng tạo, có kinh nghiệm sản xuất truyền thống.' },
+          { key: 'C', text: 'Tỉ lệ lao động đã qua đào tạo chiếm phần lớn lực lượng lao động.' },
+          { key: 'D', text: 'Tập trung chủ yếu ở khu vực thành thị và các ngành dịch vụ.' }
+        ],
+        answer: 'B',
+        explain: 'Người lao động Việt Nam cần cù, sáng tạo, có nhiều kinh nghiệm sản xuất nông - lâm - ngư nghiệp và tiểu thủ công nghiệp truyền thống.'
+      },
+      {
+        id: 'p1_6', num: 6,
+        question: 'Quá trình đô thị hóa ở nước ta hiện nay có đặc điểm nào sau đây?',
+        options: [
+          { key: 'A', text: 'Tỉ lệ dân thành thị tăng liên tục nhưng vẫn còn thấp so với thế giới.' },
+          { key: 'B', text: 'Trình độ đô thị hóa rất cao, cơ sở hạ tầng đồng bộ trên cả nước.' },
+          { key: 'C', text: 'Phân bố mạng lưới đô thị đồng đều giữa vùng núi và đồng bằng.' },
+          { key: 'D', text: 'Tỉ lệ dân thành thị đã vượt qua tỉ lệ dân nông thôn từ nhiều năm nay.' }
+        ],
+        answer: 'A',
+        explain: 'Tỉ lệ dân thành thị của nước ta tăng liên tục (khoảng 38,5% năm 2024) nhưng vẫn còn thấp hơn mức trung bình thế giới.'
+      },
+      {
+        id: 'p1_7', num: 7,
+        question: 'Đô thị hóa có tác động tích cực nào sau đây đối với phát triển kinh tế - xã hội nước ta?',
+        options: [
+          { key: 'A', text: 'Giải quyết triệt để tình trạng ô nhiễm môi trường tại các thành phố lớn.' },
+          { key: 'B', text: 'Thúc đẩy tăng trưởng kinh tế và chuyển dịch cơ cấu kinh tế theo hướng tích cực.' },
+          { key: 'C', text: 'Xóa bỏ hoàn toàn sự chênh lệch về trình độ phát triển giữa các vùng lãnh thổ.' },
+          { key: 'D', text: 'Làm giảm nhanh áp lực về việc làm, nhà ở và hệ thống giao thông đô thị.' }
+        ],
+        answer: 'B',
+        explain: 'Đô thị hóa thúc đẩy tăng trưởng kinh tế, chuyển dịch cơ cấu kinh tế và cơ cấu lao động theo hướng công nghiệp hóa, hiện đại hóa.'
+      },
+      {
+        id: 'p1_8', num: 8,
+        question: 'Trong nền kinh tế nhiều thành phần của nước ta hiện nay, thành phần kinh tế giữ vai trò chủ đạo là',
+        options: [
+          { key: 'A', text: 'kinh tế tư nhân.' },
+          { key: 'B', text: 'kinh tế tập thể.' },
+          { key: 'C', text: 'kinh tế nhà nước.' },
+          { key: 'D', text: 'kinh tế có vốn đầu tư nước ngoài.' }
+        ],
+        answer: 'C',
+        explain: 'Kinh tế nhà nước giữ vai trò chủ đạo trong nền kinh tế thị trường định hướng xã hội chủ nghĩa ở nước ta.'
+      },
+      {
+        id: 'p1_9', num: 9,
+        question: 'Cơ cấu giá trị sản xuất ngành nông nghiệp nước ta hiện nay chuyển dịch theo hướng',
+        options: [
+          { key: 'A', text: 'tăng tỉ trọng ngành trồng trọt, giảm tỉ trọng ngành chăn nuôi.' },
+          { key: 'B', text: 'giảm tỉ trọng ngành trồng trọt, tăng tỉ trọng ngành chăn nuôi.' },
+          { key: 'C', text: 'tăng tỉ trọng cây lương thực, giảm tỉ trọng cây công nghiệp.' },
+          { key: 'D', text: 'giảm tỉ trọng chăn nuôi gia cầm, tăng tỉ trọng chăn nuôi đại gia súc.' }
+        ],
+        answer: 'B',
+        explain: 'Cơ cấu nội bộ ngành nông nghiệp chuyển dịch theo hướng giảm tỉ trọng trồng trọt, tăng tỉ trọng chăn nuôi và dịch vụ nông nghiệp.'
+      },
+      {
+        id: 'p1_10', num: 10,
+        question: 'Hoạt động nuôi trồng thủy sản nước lợ và nước mặn ở nước ta phát triển mạnh nhất ở vùng nào sau đây?',
+        options: [
+          { key: 'A', text: 'Đồng bằng sông Hồng.' },
+          { key: 'B', text: 'Bắc Trung Bộ.' },
+          { key: 'C', text: 'Đồng bằng sông Cửu Long.' },
+          { key: 'D', text: 'Trung du và miền núi phía Bắc.' }
+        ],
+        answer: 'C',
+        explain: 'Đồng bằng sông Cửu Long có diện tích mặt nước rộng lớn, nhiều bãi triều, rừng ngập mặn nên dẫn đầu cả nước về nuôi trồng thủy sản nước lợ, nước mặn.'
+      },
+      {
+        id: 'p1_11', num: 11,
+        question: 'Hình thức tổ chức lãnh thổ nông nghiệp gắn liền với sản xuất hàng hóa quy mô lớn, ứng dụng tiến bộ khoa học - công nghệ hiện đại là',
+        options: [
+          { key: 'A', text: 'kinh tế hộ gia đình.' },
+          { key: 'B', text: 'vùng chuyên canh và khu nông nghiệp công nghệ cao.' },
+          { key: 'C', text: 'kinh tế vườn đồi truyền thống.' },
+          { key: 'D', text: 'hợp tác xã nông nghiệp quy mô nhỏ.' }
+        ],
+        answer: 'B',
+        explain: 'Vùng chuyên canh và khu nông nghiệp công nghệ cao là các hình thức tổ chức lãnh thổ gắn với sản xuất hàng hóa lớn và công nghệ hiện đại.'
+      },
+      {
+        id: 'p1_12', num: 12,
+        question: 'Diện tích cây công nghiệp lâu năm ở nước ta trong những năm gần đây tăng nhanh chủ yếu do',
+        options: [
+          { key: 'A', text: 'mở rộng thị trường xuất khẩu và công nghiệp chế biến phát triển.' },
+          { key: 'B', text: 'diện tích đất phù sa ngọt được khai hoang mở rộng ở đồng bằng.' },
+          { key: 'C', text: 'khí hậu nhiệt đới ẩm gió mùa ít chịu tác động của thiên tai.' },
+          { key: 'D', text: 'lao động nông nghiệp có trình độ chuyên môn kĩ thuật rất cao.' }
+        ],
+        answer: 'A',
+        explain: 'Nhu cầu thị trường xuất khẩu mở rộng cùng sự phát triển của công nghiệp chế biến là động lực chủ yếu làm tăng diện tích cây công nghiệp lâu năm.'
+      },
+      {
+        id: 'p1_13', num: 13,
+        question: 'Hệ tọa độ địa lí phần đất liền nước ta là',
+        options: [
+          { key: 'A', text: '23°20\'B - 8°30\'B và 102°09\'Đ - 109°24\'Đ.' },
+          { key: 'B', text: '23°23\'B - 8°30\'B và 102°09\'Đ - 109°28\'Đ.' },
+          { key: 'C', text: '23°23\'B - 8°34\'B và 102°09\'Đ - 109°28\'Đ.' },
+          { key: 'D', text: '23°23\'B - 8°34\'B và 102°09\'Đ - 109°20\'Đ.' }
+        ],
+        answer: 'C',
+        explain: 'Theo SGK Địa lí 12 (CT GDPT 2018), hệ tọa độ phần đất liền: 23°23\'B đến 8°34\'B và 102°09\'Đ đến 109°28\'Đ.'
+      },
+      {
+        id: 'p1_14', num: 14,
+        question: 'Loại gió thổi quanh năm ở nước ta là',
+        options: [
+          { key: 'A', text: 'Tây ôn đới.' },
+          { key: 'B', text: 'Tín phong.' },
+          { key: 'C', text: 'gió phơn.' },
+          { key: 'D', text: 'gió mùa.' }
+        ],
+        answer: 'B',
+        explain: 'Nước ta nằm trong vùng nội chí tuyến bán cầu Bắc nên có gió Tín phong bán cầu Bắc hoạt động quanh năm.'
+      },
+      {
+        id: 'p1_15', num: 15,
+        question: 'Do tác động của gió mùa Đông Bắc nên nửa đầu mùa đông ở miền Bắc nước ta thường có kiểu thời tiết',
+        options: [
+          { key: 'A', text: 'lạnh, ẩm.' },
+          { key: 'B', text: 'ấm, ẩm.' },
+          { key: 'C', text: 'lạnh, khô.' },
+          { key: 'D', text: 'ấm, khô.' }
+        ],
+        answer: 'C',
+        explain: 'Nửa đầu mùa đông, khối khí lạnh di chuyển qua lục địa nên tạo thời tiết lạnh, khô; nửa sau mùa đông di chuyển lệch đông qua biển nên lạnh, ẩm có mưa phùn.'
+      },
+      {
+        id: 'p1_16', num: 16,
+        question: 'Gió mùa Đông Bắc gần như bị chặn lại ở dãy núi nào sau đây?',
+        options: [
+          { key: 'A', text: 'Tam Điệp.' },
+          { key: 'B', text: 'Hoành Sơn.' },
+          { key: 'C', text: 'Bạch Mã.' },
+          { key: 'D', text: 'Hoàng Liên Sơn.' }
+        ],
+        answer: 'C',
+        explain: 'Dãy Bạch Mã (vĩ tuyến 16°B) là ranh giới tự nhiên gần như chặn lại hoàn toàn ảnh hưởng của gió mùa Đông Bắc.'
+      },
+      {
+        id: 'p1_17', num: 17,
+        question: 'Đai nhiệt đới gió mùa phân bố ở độ cao trung bình',
+        options: [
+          { key: 'A', text: 'ở miền Bắc dưới 600 - 700 m; miền Nam dưới 900 - 1000 m.' },
+          { key: 'B', text: 'ở miền Bắc và miền Nam dưới 600 - 700 m đến 900 - 1000 m.' },
+          { key: 'C', text: 'ở miền Bắc dưới 900 - 1000 m, miền Nam dưới 600 - 700 m.' },
+          { key: 'D', text: 'ở miền Bắc trên 600 - 700 m; miền Nam trên 900 - 1000 m.' }
+        ],
+        answer: 'A',
+        explain: 'Đai nhiệt đới gió mùa ở miền Bắc lên đến độ cao trung bình 600 - 700 m, còn ở miền Nam lên đến 900 - 1000 m.'
+      },
+      {
+        id: 'p1_18', num: 18,
+        question: 'Nguyên nhân chủ yếu làm cho diện tích rừng tự nhiên nước ta suy giảm nhanh là',
+        options: [
+          { key: 'A', text: 'biến đổi khí hậu.' },
+          { key: 'B', text: 'rừng trồng ít.' },
+          { key: 'C', text: 'khai thác quá mức.' },
+          { key: 'D', text: 'chiến tranh.' }
+        ],
+        answer: 'C',
+        explain: 'Nguyên nhân chủ yếu làm suy giảm diện tích và chất lượng rừng tự nhiên là hoạt động khai thác quá mức và chuyển đổi mục đích sử dụng đất.'
+      },
+      {
+        id: 'p1_19', num: 19,
+        question: 'Khu vực nào sau đây ở nước ta có tỉ lệ lao động thất nghiệp cao nhất?',
+        options: [
+          { key: 'A', text: 'Đồi trung du.' },
+          { key: 'B', text: 'Cao nguyên.' },
+          { key: 'C', text: 'Thành thị.' },
+          { key: 'D', text: 'Nông thôn.' }
+        ],
+        answer: 'C',
+        explain: 'Tỉ lệ thất nghiệp ở khu vực thành thị cao hơn nông thôn; ngược lại, tỉ lệ thiếu việc làm ở nông thôn cao hơn thành thị.'
+      },
+      {
+        id: 'p1_20', num: 20,
+        question: 'Tỉ trọng nhóm tuổi từ 65 trở lên ở nước ta có xu hướng tăng là do',
+        options: [
+          { key: 'A', text: 'tuổi thọ trung bình thấp.' },
+          { key: 'B', text: 'hệ quả của tăng dân số.' },
+          { key: 'C', text: 'tỉ lệ gia tăng dân số giảm.' },
+          { key: 'D', text: 'mức sống được nâng cao.' }
+        ],
+        answer: 'D',
+        explain: 'Mức sống và chất lượng y tế được nâng cao làm tuổi thọ trung bình tăng, kéo theo tỉ trọng nhóm từ 65 tuổi trở lên tăng.'
+      },
+      {
+        id: 'p1_21', num: 21,
+        question: 'Biện pháp chủ yếu để giải quyết tình trạng thiếu việc làm ở nước ta hiện nay là',
+        options: [
+          { key: 'A', text: 'tập trung thâm canh tăng vụ.' },
+          { key: 'B', text: 'đa dạng hóa các hoạt động kinh tế.' },
+          { key: 'C', text: 'tập trung lao động vào đô thị.' },
+          { key: 'D', text: 'phát triển các ngành trình độ cao.' }
+        ],
+        answer: 'B',
+        explain: 'Đa dạng hóa các hoạt động kinh tế (đặc biệt ở nông thôn) tạo thêm nhiều việc làm mới, giải quyết hiệu quả tình trạng thiếu việc làm.'
+      },
+      {
+        id: 'p1_22', num: 22,
+        question: 'Hai vùng phát triển bậc nhất cả nước về chăn nuôi lợn và gia cầm là',
+        options: [
+          { key: 'A', text: 'Đồng bằng sông Hồng và Đông Nam Bộ.' },
+          { key: 'B', text: 'Đông Nam Bộ và Đồng bằng sông Cửu Long.' },
+          { key: 'C', text: 'Đồng bằng sông Hồng và Đồng bằng sông Cửu Long.' },
+          { key: 'D', text: 'Đồng bằng sông Cửu Long và Trung du miền núi Bắc Bộ.' }
+        ],
+        answer: 'C',
+        explain: 'Đồng bằng sông Hồng và Đồng bằng sông Cửu Long có nguồn thức ăn lương thực dồi dào và thị trường tiêu thụ lớn nên dẫn đầu về chăn nuôi lợn và gia cầm.'
+      },
+      {
+        id: 'p1_23', num: 23,
+        question: 'Hai vùng chuyên canh cây công nghiệp lớn nhất ở nước ta là',
+        options: [
+          { key: 'A', text: 'Đông Nam Bộ và Trung du miền núi Bắc Bộ.' },
+          { key: 'B', text: 'Trung du miền núi Bắc Bộ và Tây Nguyên.' },
+          { key: 'C', text: 'Đông Nam Bộ và Tây Nguyên.' },
+          { key: 'D', text: 'Tây Nguyên và Duyên hải Nam Trung Bộ.' }
+        ],
+        answer: 'C',
+        explain: 'Đông Nam Bộ và Tây Nguyên có diện tích đất badan, đất xám rộng lớn, là hai vùng chuyên canh cây công nghiệp lớn nhất cả nước.'
+      },
+      {
+        id: 'p1_24', num: 24,
+        question: 'So với các đồng bằng khác, Đồng bằng sông Hồng có thế mạnh độc đáo về',
+        options: [
+          { key: 'A', text: 'sản xuất vụ đông.' },
+          { key: 'B', text: 'sản xuất và trồng lúa cao sản.' },
+          { key: 'C', text: 'nuôi trồng thủy sản.' },
+          { key: 'D', text: 'chăn nuôi đại gia súc và gia cầm.' }
+        ],
+        answer: 'A',
+        explain: 'Nhờ có một mùa đông lạnh, Đồng bằng sông Hồng có thế mạnh độc đáo về sản xuất vụ đông với nhiều rau màu ưa lạnh.'
+      },
+      {
+        id: 'p1_25', num: 25,
+        question: 'Đại bộ phận lãnh thổ của nước ta nằm trong múi giờ số 7 là do',
+        options: [
+          { key: 'A', text: 'nước ta trải dài nhiều vĩ độ và địa hình phân hóa.' },
+          { key: 'B', text: 'lãnh thổ của nước ta trải dài theo chiều Bắc - Nam.' },
+          { key: 'C', text: 'nằm trong vùng nội chí tuyến thuộc bán cầu Bắc.' },
+          { key: 'D', text: 'kinh tuyến 105°Đ chạy qua lãnh thổ của nước ta.' }
+        ],
+        answer: 'D',
+        explain: 'Kinh tuyến 105°Đ là kinh tuyến trung tâm của múi giờ số 7 (105° : 15° = 7) chạy qua lãnh thổ nước ta.'
+      },
+      {
+        id: 'p1_26', num: 26,
+        question: 'Khu vực nào sau đây chịu ảnh hưởng mạnh nhất của gió phơn Tây Nam?',
+        options: [
+          { key: 'A', text: 'Tây Nguyên.' },
+          { key: 'B', text: 'Duyên hải Nam Trung Bộ.' },
+          { key: 'C', text: 'Tây Bắc.' },
+          { key: 'D', text: 'Bắc Trung Bộ.' }
+        ],
+        answer: 'D',
+        explain: 'Bắc Trung Bộ nằm ở sườn đông dãy Trường Sơn Bắc nên chịu tác động mạnh nhất của gió phơn Tây Nam (gió Lào) khô nóng vào đầu mùa hạ.'
+      },
+      {
+        id: 'p1_27', num: 27,
+        question: 'Sự phân hóa thiên nhiên giữa hai khu vực Đông và Tây của dãy Trường Sơn Nam chủ yếu do',
+        options: [
+          { key: 'A', text: 'tác động của gió mùa và hướng các dãy núi.' },
+          { key: 'B', text: 'độ cao địa hình và ảnh hưởng của biển.' },
+          { key: 'C', text: 'ảnh hưởng của biển và lớp phủ thực vật.' },
+          { key: 'D', text: 'độ cao địa hình và hướng các dãy núi.' }
+        ],
+        answer: 'A',
+        explain: 'Sự kết hợp giữa tác động của gió mùa với hướng chạy của dãy Trường Sơn Nam tạo ra sự đối lập mùa mưa - khô giữa hai sườn Đông và Tây.'
+      },
+      {
+        id: 'p1_28', num: 28,
+        question: 'Biện pháp nào sau đây là hiệu quả nhất để chống xói mòn trên đất dốc ở vùng núi nước ta?',
+        options: [
+          { key: 'A', text: 'Trồng cây gây rừng và làm ruộng bậc thang.' },
+          { key: 'B', text: 'Trồng cây theo băng và làm ruộng bậc thang.' },
+          { key: 'C', text: 'Đào hố vẩy cá, phủ xanh đất trống đồi núi trọc.' },
+          { key: 'D', text: 'Áp dụng tổng thể các biện pháp thủy lợi, canh tác.' }
+        ],
+        answer: 'D',
+        explain: 'Để chống xói mòn trên đất dốc hiệu quả nhất cần áp dụng tổng thể các biện pháp thủy lợi, canh tác nông - lâm (làm ruộng bậc thang, đào hố vẩy cá, trồng cây theo băng...).'
+      },
+      {
+        id: 'p1_29', num: 29,
+        question: 'Nhân tố chính tạo nên sự khác biệt về mật độ dân số giữa Đồng bằng sông Hồng và Đồng bằng sông Cửu Long là',
+        options: [
+          { key: 'A', text: 'điều kiện tự nhiên.' },
+          { key: 'B', text: 'trình độ phát triển kinh tế.' },
+          { key: 'C', text: 'tính chất của nền kinh tế.' },
+          { key: 'D', text: 'lịch sử khai thác lãnh thổ.' }
+        ],
+        answer: 'D',
+        explain: 'Đồng bằng sông Hồng có lịch sử khai thác lãnh thổ lâu đời hơn nhiều so với Đồng bằng sông Cửu Long nên có mật độ dân số cao hơn rất nhiều.'
+      },
+      {
+        id: 'p1_30', num: 30,
+        question: 'Nguyên nhân chủ yếu nào sau đây làm cho thành phần kinh tế Nhà nước giữ vai trò chủ đạo trong nền kinh tế nước ta hiện nay?',
+        options: [
+          { key: 'A', text: 'Chiếm tỉ trọng cao nhất trong cơ cấu GDP.' },
+          { key: 'B', text: 'Chi phối tất cả các thành phần kinh tế khác.' },
+          { key: 'C', text: 'Nắm giữ các ngành và lĩnh vực kinh tế then chốt.' },
+          { key: 'D', text: 'Số lượng doanh nghiệp thành lập mới nhiều nhất.' }
+        ],
+        answer: 'C',
+        explain: 'Kinh tế Nhà nước giữ vai trò chủ đạo vì nắm giữ các ngành, lĩnh vực kinh tế then chốt (năng lượng, kết cấu hạ tầng, tài chính, quốc phòng - an ninh...).'
+      },
+      {
+        id: 'p1_31', num: 31,
+        question: 'Nhờ tiếp giáp với Biển Đông nên khí hậu nước ta có đặc điểm nào sau đây?',
+        options: [
+          { key: 'A', text: 'Mùa đông bớt lạnh khô, mùa hè bớt nóng.' },
+          { key: 'B', text: 'Có khí hậu nhiệt đới nóng ẩm và mưa nhiều.' },
+          { key: 'C', text: 'Có sự phân hóa đa dạng giữa các khu vực.' },
+          { key: 'D', text: 'Chịu tác động thường xuyên của gió mùa.' }
+        ],
+        answer: 'A',
+        explain: 'Biển Đông mang lại tính hải dương điều hòa khí hậu, giúp mùa đông bớt lạnh khô và mùa hè bớt nóng bức.'
+      },
+      {
+        id: 'p1_32', num: 32,
+        question: 'Nhân tố chủ yếu nào sau đây làm cho gió mùa Đông Bắc xâm nhập sâu vào nước ta?',
+        options: [
+          { key: 'A', text: 'Phía bắc giáp Trung Quốc.' },
+          { key: 'B', text: 'Các dãy núi chủ yếu có hướng tây bắc - đông nam.' },
+          { key: 'C', text: 'Nước ta có nhiều đồi núi.' },
+          { key: 'D', text: 'Hướng vòng cung của các dãy núi vùng Đông Bắc.' }
+        ],
+        answer: 'D',
+        explain: 'Bốn cánh cung vùng Đông Bắc mở rộng về phía bắc và đông bắc, chụm lại ở Tam Đảo, đóng vai trò như hành lang hút gió mùa Đông Bắc xâm nhập sâu vào đất liền.'
+      },
+      {
+        id: 'p1_33', num: 33,
+        question: 'Mùa mưa ở miền Nam dài hơn miền Bắc chủ yếu do',
+        options: [
+          { key: 'A', text: 'thời gian giữa hai lần Mặt trời lên thiên đỉnh ngắn hơn.' },
+          { key: 'B', text: 'hoạt động lùi dần của dải hội tụ nhiệt đới từ Bắc vào Nam.' },
+          { key: 'C', text: 'miền Nam có vị trí địa lí gần khu vực xích đạo hơn.' },
+          { key: 'D', text: 'hoạt động kéo dài của gió mùa Tây Nam ở phía nam.' }
+        ],
+        answer: 'D',
+        explain: 'Gió mùa Tây Nam đến sớm và kết thúc muộn hơn ở phía Nam, làm cho mùa mưa ở miền Nam kéo dài hơn so với miền Bắc.'
+      },
+      {
+        id: 'p1_34', num: 34,
+        question: 'Sự thay đổi cơ cấu lao động trong các ngành kinh tế nước ta hiện nay chủ yếu do tác động của',
+        options: [
+          { key: 'A', text: 'việc thực hiện chính sách dân số và kế hoạch hóa gia đình.' },
+          { key: 'B', text: 'cơ giới hóa nên sản xuất nông nghiệp cần ít lao động hơn.' },
+          { key: 'C', text: 'phân bố dân cư, lao động giữa các vùng ngày càng hợp lí.' },
+          { key: 'D', text: 'chuyển dịch cơ cấu kinh tế theo hướng công nghiệp hóa.' }
+        ],
+        answer: 'D',
+        explain: 'Chuyển dịch cơ cấu kinh tế theo hướng công nghiệp hóa, hiện đại hóa kéo theo sự chuyển dịch cơ cấu lao động từ nông nghiệp sang công nghiệp và dịch vụ.'
+      },
+      {
+        id: 'p1_35', num: 35,
+        question: 'Đông Nam Bộ là vùng có tỉ lệ dân số thành thị cao nhất cả nước chủ yếu là do',
+        options: [
+          { key: 'A', text: 'vùng có dân nhập cư lớn nhất nước ta.' },
+          { key: 'B', text: 'mạng lưới đô thị dày đặc nhất cả nước.' },
+          { key: 'C', text: 'nhiều đô thị nhất cả nước, đô thị quy mô lớn.' },
+          { key: 'D', text: 'vùng có nền sản xuất phát triển nhất cả nước.' }
+        ],
+        answer: 'D',
+        explain: 'Đông Nam Bộ là vùng có nền sản xuất công nghiệp, dịch vụ phát triển nhất cả nước, đẩy mạnh quá trình đô thị hóa và kéo tỉ lệ dân thành thị lên cao nhất.'
+      },
+      {
+        id: 'p1_36', num: 36,
+        question: 'Việc hình thành các vùng chuyên canh cây công nghiệp gắn với công nghiệp chế biến sẽ có tác động',
+        options: [
+          { key: 'A', text: 'tạo thêm nhiều nguồn hàng xuất khẩu có giá trị.' },
+          { key: 'B', text: 'thực hiện cơ giới hoá, hoá học hoá, thuỷ lợi hoá.' },
+          { key: 'C', text: 'nâng cao chất lượng và hạ giá thành sản phẩm.' },
+          { key: 'D', text: 'khai thác tốt hơn tiềm năng về đất đai, khí hậu.' }
+        ],
+        answer: 'A',
+        explain: 'Gắn vùng chuyên canh với công nghiệp chế biến giúp nâng cao giá trị nông sản và tạo thêm nhiều nguồn hàng xuất khẩu có giá trị kinh tế cao.'
+      }
+    ];
+
+    const PART2_ORIGIN = [
+      {
+        id: 'p2_1', num: 1,
+        intro: 'Cho thông tin sau:',
+        quote: '“Việt Nam có lực lượng lao động dồi dào, mỗi năm tăng thêm khoảng 1 triệu lao động. Cơ cấu lao động đang có sự chuyển dịch tích cực theo hướng công nghiệp hóa, hiện đại hóa và hội nhập quốc tế. Tuy nhiên, phân bố lao động chưa đồng đều giữa các vùng và tỉ lệ lao động qua đào tạo có bằng cấp, chứng chỉ vẫn còn hạn chế.”',
+        items: [
+          { key: 'a', text: 'Nước ta có nguồn lao động dồi dào, tạo lợi thế lớn để thu hút đầu tư và phát triển kinh tế.', answer: true, explain: 'Đúng — lao động dồi dào là lợi thế lớn về nhân lực và thị trường.' },
+          { key: 'b', text: 'Cơ cấu lao động theo ngành kinh tế chuyển dịch theo hướng tăng tỉ trọng khu vực nông, lâm, thủy sản.', answer: false, explain: 'Sai — chuyển dịch theo hướng giảm tỉ trọng nông, lâm, thủy sản; tăng tỉ trọng công nghiệp - xây dựng và dịch vụ.' },
+          { key: 'c', text: 'Tỉ trọng lao động ở khu vực thành thị và khu vực có vốn đầu tư nước ngoài ngày càng tăng.', answer: true, explain: 'Đúng — phù hợp với quá trình đô thị hóa và hội nhập quốc tế.' },
+          { key: 'd', text: 'Chất lượng nguồn lao động nước ta ngày càng được nâng lên chủ yếu nhờ đẩy mạnh giáo dục, đào tạo và ứng dụng khoa học - công nghệ.', answer: true, explain: 'Đúng — giáo dục, đào tạo nghề và khoa học công nghệ là nhân tố trực tiếp nâng cao chất lượng lao động.' }
+        ]
+      },
+      {
+        id: 'p2_2', num: 2,
+        intro: 'Cho bảng số liệu:',
+        tableTitle: 'DIỆN TÍCH GIEO TRỒNG VÀ SẢN LƯỢNG LÚA CỦA NƯỚC TA GIAI ĐOẠN 2020 - 2024',
+        tableHeaders: ['Tiêu chí / Năm', '2020', '2022', '2023', '2024'],
+        tableRows: [
+          ['Diện tích gieo trồng lúa (nghìn ha)', '7 278,9', '7 109,0', '7 119,3', '7 125,4'],
+          ['Sản lượng lúa (triệu tấn)', '42,76', '42,66', '43,50', '43,82']
+        ],
+        tableSource: '(Nguồn: Cục Thống kê Việt Nam, năm 2025)',
+        items: [
+          { key: 'a', text: 'Diện tích gieo trồng lúa của nước ta năm 2024 giảm so với năm 2020.', answer: true, explain: 'Đúng — 7 125,4 nghìn ha (2024) < 7 278,9 nghìn ha (2020).' },
+          { key: 'b', text: 'Sản lượng lúa của nước ta giảm liên tục trong giai đoạn 2020 - 2024.', answer: false, explain: 'Sai — sản lượng lúa giảm nhẹ năm 2022 (42,66) rồi tăng liên tục lên 43,50 (2023) và 43,82 (2024).' },
+          { key: 'c', text: 'Đồng bằng sông Cửu Long là vùng sản xuất lúa lớn nhất cả nước.', answer: true, explain: 'Đúng — ĐBSCL chiếm hơn 50% sản lượng lúa cả nước.' },
+          { key: 'd', text: 'Năng suất lúa của nước ta tăng lên chủ yếu nhờ đẩy mạnh thâm canh và áp dụng giống mới.', answer: true, explain: 'Đúng — diện tích giảm nhưng sản lượng tăng chứng tỏ năng suất tăng nhờ thâm canh và giống mới.' }
+        ]
+      },
+      {
+        id: 'p2_3', num: 3,
+        intro: 'Cho thông tin sau:',
+        quote: '“Vùng biển nước ta bao gồm 5 bộ phận hợp thành. Đường cơ sở là đường thẳng gãy khúc nối liền các điểm được lựa chọn tại ngấn nước thủy triều thấp nhất dọc theo bờ biển và các đảo ven bờ, dùng để tính chiều rộng lãnh hải.”',
+        items: [
+          { key: 'a', text: 'Vùng biển nước ta bao gồm: nội thủy, lãnh hải, vùng tiếp giáp lãnh hải và vùng đặc quyền kinh tế.', answer: false, explain: 'Sai — còn thiếu bộ phận thứ 5 là thềm lục địa.' },
+          { key: 'b', text: 'Vùng biển rộng 200 hải lí tính từ đường cơ sở ra phía đông là vùng đặc quyền kinh tế.', answer: true, explain: 'Đúng — vùng đặc quyền kinh tế có chiều rộng 200 hải lí tính từ đường cơ sở.' },
+          { key: 'c', text: 'Vai trò chính của đường cơ sở là phân tách vùng nội thủy và vùng lãnh hải.', answer: true, explain: 'Đúng — phía trong đường cơ sở là nội thủy, phía ngoài là lãnh hải (rộng 12 hải lí).' },
+          { key: 'd', text: 'Trong vùng đặc quyền kinh tế nước ta, các quốc gia khác có quyền tự do thăm dò và khai thác tài nguyên.', answer: false, explain: 'Sai — Việt Nam có quyền chủ quyền về thăm dò, khai thác tài nguyên; các nước khác chỉ được tự do hàng hải, hàng không, đặt cáp và ống dẫn ngầm.' }
+        ]
+      },
+      {
+        id: 'p2_4', num: 4,
+        intro: 'Cho thông tin sau:',
+        quote: '“Dãy Trường Sơn tạo nên sự khác biệt giữa vùng núi Đông Trường Sơn và Tây Trường Sơn. Do đón gió từ biển thổi vào nên Đông Trường Sơn có một mùa mưa vào thu đông, trong khi Tây Nguyên lại là mùa khô. Khi Tây Nguyên vào mùa mưa thì sườn Đông Trường Sơn nhiều nơi chịu tác động của gió Tây khô nóng.”',
+        items: [
+          { key: 'a', text: 'Giữa Tây Nguyên và vùng Duyên hải miền Trung có sự đối lập về thời gian mùa mưa và mùa khô.', answer: true, explain: 'Đúng — khi Tây Nguyên mùa mưa thì Đông Trường Sơn (Duyên hải miền Trung) mùa khô và ngược lại.' },
+          { key: 'b', text: 'Nguyên nhân dẫn đến sự đối lập về thời gian mưa - khô của hai sườn dãy Trường Sơn là do kết hợp giữa độ cao địa hình và hướng các loại gió.', answer: false, explain: 'Sai — nguyên nhân chính là sự kết hợp giữa hướng chạy (chắn gió) của dãy Trường Sơn với hướng các loại gió, không phải độ cao địa hình.' },
+          { key: 'c', text: 'Mùa mưa ở Tây Nguyên đến sớm hơn so với sườn Đông Trường Sơn do hoạt động của dải hội tụ nhiệt đới và gió mùa Tây Nam.', answer: true, explain: 'Đúng — Tây Nguyên mưa vào mùa hạ (từ tháng 5) do gió mùa Tây Nam và dải hội tụ nhiệt đới, sớm hơn mùa mưa thu đông ở Đông Trường Sơn.' },
+          { key: 'd', text: 'Mùa mưa ở Đông Trường Sơn lệch về thu đông do tác động của gió tây nam Bắc Ấn Độ Dương, gió mùa Tây Nam, dải hội tụ nhiệt đới và bão.', answer: false, explain: 'Sai — gió tây nam từ Bắc Ấn Độ Dương gây hiệu ứng phơn khô nóng đầu mùa hạ, không gây mưa thu đông.' }
+        ]
+      },
+      {
+        id: 'p2_5', num: 5,
+        intro: 'Cho bảng số liệu:',
+        tableTitle: 'TỔNG SẢN PHẨM TRONG NƯỚC (GDP) THEO GIÁ THỰC TẾ PHÂN THEO KHU VỰC KINH TẾ NƯỚC TA GIAI ĐOẠN 2012 - 2021 (Đơn vị: Nghìn tỷ đồng)',
+        tableHeaders: ['Khu vực', '2012', '2015', '2020', '2021'],
+        tableRows: [
+          ['Tổng số', '4073,8', '5191,3', '8044,4', '8479,7'],
+          ['Nông, lâm nghiệp và thủy sản', '659,9', '751,4', '1018,0', '1065,1'],
+          ['Công nghiệp và xây dựng', '1460,9', '1778,9', '2955,8', '3177,9'],
+          ['Dịch vụ', '1593,6', '2190,4', '3365,1', '3494,3'],
+          ['Thuế sản phẩm trừ trợ cấp sản phẩm', '359,4', '470,6', '705,5', '742,4']
+        ],
+        tableSource: '(Nguồn: Niên giám thống kê Việt Nam 2021, NXB Thống kê, 2022)',
+        items: [
+          { key: 'a', text: 'Tổng sản phẩm trong nước (GDP) của nước ta tăng liên tục trong giai đoạn 2012 - 2021.', answer: true, explain: 'Đúng — tăng liên tục từ 4 073,8 lên 8 479,7 nghìn tỷ đồng.' },
+          { key: 'b', text: 'Khu vực nông, lâm nghiệp và thủy sản luôn có giá trị nhỏ nhất và xu hướng giảm tỉ trọng.', answer: false, explain: 'Sai — Thuế sản phẩm trừ trợ cấp sản phẩm mới có giá trị nhỏ nhất (359,4 đến 742,4 nghìn tỷ đồng).' },
+          { key: 'c', text: 'Cơ cấu GDP của nước ta chuyển dịch tích cực theo hướng tăng tỉ trọng công nghiệp, dịch vụ.', answer: true, explain: 'Đúng — tỉ trọng CN-XD tăng từ 35,9% lên 37,5%; Dịch vụ tăng từ 39,1% lên 41,2%.' },
+          { key: 'd', text: 'Biểu đồ cột là dạng biểu đồ thích hợp nhất để thể hiện quy mô GDP phân theo khu vực kinh tế nước ta, giai đoạn 2012 - 2021.', answer: true, explain: 'Đúng — biểu đồ cột (cột chồng/cột nhóm) thể hiện rõ quy mô tuyệt đối theo từng khu vực qua các năm.' }
+        ]
+      }
+    ];
+
+    const PART3_ORIGIN = [
+      {
+        id: 'p3_1', num: 1,
+        tag: 'Dạng tính tỉ lệ/tỉ trọng',
+        question: 'Năm 2024, tổng số dân của nước ta là 101 343,8 nghìn người, trong đó số dân thành thị là 39 007,3 nghìn người. Hãy cho biết tỉ lệ dân thành thị của nước ta năm 2024 là bao nhiêu phần trăm? (làm tròn kết quả đến một chữ số thập phân).',
+        unit: '%',
+        accepted: [38.5],
+        displayAnswer: '38,5',
+        formula: '(39 007,3 / 101 343,8) × 100 ≈ 38,49% → 38,5%'
+      },
+      {
+        id: 'p3_2', num: 2,
+        tag: 'Dạng tính mức tăng/chênh lệch tỉ trọng',
+        question: 'Căn cứ vào bảng số liệu trên, hãy cho biết tỉ trọng khu vực công nghiệp và xây dựng năm 2024 tăng thêm bao nhiêu phần trăm (%) so với năm 2015? (làm tròn kết quả đến một chữ số thập phân).',
+        tableTitle: 'CƠ CẤU GDP PHÂN THEO KHU VỰC KINH TẾ CỦA NƯỚC TA NĂM 2015 VÀ NĂM 2024 (Đơn vị: %)',
+        tableHeaders: ['Khu vực kinh tế', 'Năm 2015', 'Năm 2024'],
+        tableRows: [
+          ['Nông, lâm nghiệp và thủy sản', '14,5', '11,9'],
+          ['Công nghiệp và xây dựng', '34,3', '37,6'],
+          ['Dịch vụ', '41,2', '42,3'],
+          ['Thuế sản phẩm trừ trợ cấp sản phẩm', '10,0', '8,2']
+        ],
+        unit: '%',
+        accepted: [3.3],
+        displayAnswer: '3,3',
+        formula: '37,6% − 34,3% = 3,3%'
+      },
+      {
+        id: 'p3_3', num: 3,
+        tag: 'Dạng tính tốc độ tăng trưởng',
+        question: 'Căn cứ vào bảng số liệu trên, hãy cho biết tốc độ tăng trưởng của khu vực công nghiệp và xây dựng năm 2024 (lấy năm 2015 = 100%) là bao nhiêu phần trăm? (làm tròn kết quả đến hàng đơn vị).',
+        tableTitle: 'GIÁ TRỊ SẢN XUẤT NGÀNH CÔNG NGHIỆP, XÂY DỰNG VÀ DỊCH VỤ CỦA NƯỚC TA NĂM 2015 VÀ NĂM 2024 (Đơn vị: nghìn tỉ đồng)',
+        tableHeaders: ['Khu vực kinh tế', 'Năm 2015', 'Năm 2024'],
+        tableRows: [
+          ['Công nghiệp và xây dựng', '1 778,9', '4 328,5'],
+          ['Dịch vụ', '2 137,4', '4 869,2']
+        ],
+        unit: '%',
+        accepted: [243],
+        displayAnswer: '243',
+        formula: '(4 328,5 / 1 778,9) × 100 ≈ 243,32% → 243%'
+      },
+      {
+        id: 'p3_4', num: 4,
+        tag: 'Dạng tính tổng và tỉ trọng thành phần',
+        question: 'Năm 2024, sản lượng thủy sản khai thác của nước ta đạt 3 863,2 nghìn tấn và sản lượng thủy sản nuôi trồng đạt 5 752,8 nghìn tấn. Hãy cho biết sản lượng thủy sản nuôi trồng chiếm bao nhiêu phần trăm trong tổng sản lượng thủy sản của nước ta năm 2024? (làm tròn kết quả đến một chữ số thập phân).',
+        unit: '%',
+        accepted: [59.8],
+        displayAnswer: '59,8',
+        formula: 'Tổng = 3 863,2 + 5 752,8 = 9 616,0 nghìn tấn. Tỉ trọng = (5 752,8 / 9 616,0) × 100 ≈ 59,83% → 59,8%'
+      },
+      {
+        id: 'p3_5', num: 5,
+        tag: 'Dạng quy đổi đơn vị hải lí sang km',
+        question: 'Vùng biển đặc quyền kinh tế của nước ta rộng 200 hải lí tính từ đường cơ sở (1 hải lí = 1852 m). Hãy cho biết vùng biển đặc quyền kinh tế của nước ta rộng bao nhiêu km? (làm tròn kết quả đến hàng đơn vị của km).',
+        unit: 'km',
+        accepted: [370],
+        displayAnswer: '370',
+        formula: '200 × 1 852 m = 370 400 m = 370,4 km → 370 km'
+      },
+      {
+        id: 'p3_6', num: 6,
+        tag: 'Dạng tính nhiệt độ theo quy luật đai cao',
+        question: 'Biết trên đỉnh núi Pu-xai-lai-leng cao 2 711 m đang có nhiệt độ là 14,5°C thì trong cùng thời điểm đó nhiệt độ ở độ cao 1 111 m (sườn khuất gió, cứ xuống 100 m nhiệt độ tăng 1°C) sẽ là bao nhiêu °C? (làm tròn kết quả đến một chữ số thập phân).',
+        unit: '°C',
+        accepted: [30.5],
+        displayAnswer: '30,5',
+        formula: 'Chênh lệch độ cao = 2 711 − 1 111 = 1 600 m → Tăng 16°C → 14,5 + 16 = 30,5°C'
+      },
+      {
+        id: 'p3_7', num: 7,
+        tag: 'Dạng tính biên độ nhiệt độ năm',
+        question: 'Cho bảng số liệu nhiệt độ trung bình các tháng của Hà Nội và Cà Mau năm 2022: Hà Nội có tháng 2 thấp nhất (15,3°C), tháng 6 cao nhất (31,4°C); Cà Mau có tháng 12 thấp nhất (26,6°C), tháng 4 và 6 cao nhất (28,7°C). Cho biết biên độ nhiệt độ năm của Hà Nội cao hơn của Cà Mau bao nhiêu °C? (làm tròn kết quả đến một chữ số thập phân của °C).',
+        unit: '°C',
+        accepted: [14, 14.0],
+        displayAnswer: '14,0',
+        formula: 'Biên độ Hà Nội = 31,4 − 15,3 = 16,1°C; Cà Mau = 28,7 − 26,6 = 2,1°C → Cao hơn: 16,1 − 2,1 = 14,0°C'
+      },
+      {
+        id: 'p3_8', num: 8,
+        tag: 'Dạng tính mật độ dân số',
+        question: 'Theo Niên giám thống kê năm 2022, quy mô dân số vùng Bắc Trung Bộ và Duyên hải miền Trung là 20 661,7 nghìn người; diện tích là 95 847,9 km². Vậy mật độ dân số của vùng là bao nhiêu người/km²? (làm tròn đến hàng đơn vị).',
+        unit: 'người/km²',
+        accepted: [216],
+        displayAnswer: '216',
+        formula: '(20 661,7 × 1 000) / 95 847,9 ≈ 215,57 → 216 người/km²'
+      },
+      {
+        id: 'p3_9', num: 9,
+        tag: 'Dạng tính bình quân đầu người',
+        question: 'Năm 2021, GDP nước ta đạt 8 487,5 nghìn tỉ đồng, tổng số dân nước ta là 98,5 triệu người. Tính GDP bình quân trên đầu người của nước ta năm 2021 (làm tròn kết quả đến hàng đơn vị của triệu đồng/người).',
+        unit: 'triệu đồng/người',
+        accepted: [86],
+        displayAnswer: '86',
+        formula: '8 487,5 nghìn tỉ đồng / 98,5 triệu người = 8 487,5 / 98,5 ≈ 86,17 → 86 triệu đồng/người'
+      },
+      {
+        id: 'p3_10', num: 10,
+        tag: 'Dạng tính năng suất cây trồng',
+        question: 'Biết diện tích gieo trồng lúa của nước ta năm 2021 là 7,2 triệu ha, sản lượng là 43,9 triệu tấn. Hãy cho biết năng suất lúa của nước ta năm 2021 là bao nhiêu tạ/ha? (làm tròn kết quả đến hàng đơn vị của tạ/ha).',
+        unit: 'tạ/ha',
+        accepted: [61],
+        displayAnswer: '61',
+        formula: '(43,9 × 10) / 7,2 = 439 / 7,2 ≈ 60,97 → 61 tạ/ha'
+      }
+    ];
+
+    const PART4_ORIGIN = [
+      {
+        id: 'p4_1', num: 1,
+        question: 'Phân tích những thế mạnh chủ yếu về điều kiện tự nhiên để phát triển ngành thủy sản ở nước ta.',
+        rubric: [
+          {
+            title: 'Khái quát',
+            points: ['Nước ta có nhiều điều kiện tự nhiên thuận lợi để phát triển toàn diện cả khai thác và nuôi trồng thủy sản.']
+          },
+          {
+            title: 'Thuận lợi cho khai thác thủy sản',
+            points: [
+              'Vùng biển rộng lớn, đường bờ biển dài (3 260 km), nguồn lợi hải sản phong phú với hơn 2 000 loài cá, nhiều loài có giá trị kinh tế cao; có 4 ngư trường trọng điểm (Hải Phòng - Quảng Ninh, Hoàng Sa - Trường Sa, Ninh Thuận - Bình Thuận - Bà Rịa - Vũng Tàu, Cà Mau - Kiên Giang).',
+              'Dọc bờ biển có nhiều vũng, vịnh, cửa sông tạo điều kiện thuận lợi để xây dựng các cảng cá và nơi neo đậu tàu thuyền.'
+            ]
+          },
+          {
+            title: 'Thuận lợi cho nuôi trồng thủy sản',
+            points: [
+              'Dọc bờ biển có nhiều bãi triều, đầm phá, cánh rừng ngập mặn và các đảo, vũng vịnh kín gió thuận lợi để nuôi trồng thủy sản nước lợ, nước mặn.',
+              'Hệ thống sông ngòi, kênh rạch, ao hồ, ô trũng ở đồng bằng dày đặc tạo điều kiện phát triển nuôi trồng thủy sản nước ngọt.'
+            ]
+          },
+          {
+            title: 'Khí hậu',
+            points: ['Nhiệt đới ẩm gió mùa nóng ẩm quanh năm cho phép các hoạt động khai thác và nuôi trồng thủy sản diễn ra quanh năm, thủy sản sinh trưởng nhanh.']
+          }
+        ]
+      },
+      {
+        id: 'p4_2', num: 2,
+        question: 'Giải thích vì sao cơ cấu ngành nông nghiệp nước ta hiện nay đang chuyển dịch theo hướng tăng tỉ trọng ngành chăn nuôi và phát triển nông nghiệp xanh, ứng dụng công nghệ cao?',
+        rubric: [
+          {
+            title: 'Tăng tỉ trọng ngành chăn nuôi do',
+            points: [
+              'Nhu cầu thị trường trong nước và xuất khẩu đối với các sản phẩm chăn nuôi (thịt, trứng, sữa) ngày càng tăng cùng với mức sống người dân được nâng cao.',
+              'Nguồn thức ăn cho chăn nuôi được đảm bảo tốt hơn nhờ công nghiệp chế biến thức ăn phát triển và hoa màu lương thực dồi dào; hiệu quả kinh tế ngành chăn nuôi cao.'
+            ]
+          },
+          {
+            title: 'Phát triển nông nghiệp xanh, ứng dụng công nghệ cao do',
+            points: [
+              'Nâng cao năng suất, chất lượng và giá trị gia tăng của nông sản, đáp ứng tiêu chuẩn khắt khe của thị trường quốc tế.',
+              'Bảo vệ môi trường sinh thái, sử dụng tiết kiệm và bền vững tài nguyên đất, nước, chủ động thích ứng với biến đổi khí hậu.'
+            ]
+          }
+        ]
+      }
+    ];
+
+    // ==================== STATE ====================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildDefaultOrder() {
+      const p1Order = PART1_ORIGIN.map(q => q.id);
+      const p1OptionOrder = {};
+      PART1_ORIGIN.forEach(q => {
+        p1OptionOrder[q.id] = q.options.map(o => o.key);
+      });
+      const p2Order = PART2_ORIGIN.map(q => q.id);
+      const p3Order = PART3_ORIGIN.map(q => q.id);
+      return { p1Order, p1OptionOrder, p2Order, p3Order };
+    }
+
+    let state = {
+      mode: 'instant', // 'instant' | 'exam'
+      submitted: false,
+      activePart: 'all', // 'all' | 'part1' | 'part2' | 'part3' | 'part4'
+      onlyWrong: false,
+      isShuffled: false,
+      order: buildDefaultOrder(),
+      answersP1: {}, // { [id]: 'A'|'B'|'C'|'D' (original key) }
+      answersP2: {}, // { [id]: { a: true|false, ... } }
+      answersP3: {}, // { [id]: { value: string, checked: boolean } }
+      notesP4: {},   // { [id]: string }
+      openRubricP4: {} // { [id]: boolean }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state = {
+            ...state,
+            ...parsed,
+            order: parsed.order && parsed.order.p1Order ? parsed.order : buildDefaultOrder()
+          };
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // ==================== HELPERS ====================
+    const LETTERS = ['A', 'B', 'C', 'D'];
+    const p1Map = Object.fromEntries(PART1_ORIGIN.map(q => [q.id, q]));
+    const p2Map = Object.fromEntries(PART2_ORIGIN.map(q => [q.id, q]));
+    const p3Map = Object.fromEntries(PART3_ORIGIN.map(q => [q.id, q]));
+
+    function parseVietnameseNumber(str) {
+      if (typeof str !== 'string') return NaN;
+      const cleaned = str.trim().replace(/\s+/g, '').replace(/,/g, '.');
+      if (!cleaned) return NaN;
+      return Number(cleaned);
+    }
+
+    function isP3Correct(q, rawValue) {
+      const val = parseVietnameseNumber(rawValue);
+      if (Number.isNaN(val)) return false;
+      return q.accepted.some(acc => Math.abs(val - acc) < 0.001);
+    }
+
+    function computeStats() {
+      let total = PART1_ORIGIN.length + PART2_ORIGIN.length * 4 + PART3_ORIGIN.length; // 36 + 20 + 10 = 66
+      let answered = 0;
+      let correct = 0;
+      let wrong = 0;
+      let p1Correct = 0, p2Correct = 0, p3Correct = 0;
+
+      const showGrades = state.mode === 'instant' || state.submitted;
+
+      PART1_ORIGIN.forEach(q => {
+        const ans = state.answersP1[q.id];
+        if (ans !== undefined) {
+          answered++;
+          if (showGrades) {
+            if (ans === q.answer) { correct++; p1Correct++; }
+            else { wrong++; }
+          }
+        } else if (state.mode === 'exam' && state.submitted) {
+          wrong++;
+        }
+      });
+
+      PART2_ORIGIN.forEach(q => {
+        const map = state.answersP2[q.id] || {};
+        q.items.forEach(item => {
+          const ans = map[item.key];
+          if (ans !== undefined) {
+            answered++;
+            if (showGrades) {
+              if (ans === item.answer) { correct++; p2Correct++; }
+              else { wrong++; }
+            }
+          } else if (state.mode === 'exam' && state.submitted) {
+            wrong++;
+          }
+        });
+      });
+
+      PART3_ORIGIN.forEach(q => {
+        const rec = state.answersP3[q.id];
+        const hasVal = rec && rec.value && rec.value.trim() !== '';
+        const isGraded = (state.mode === 'instant' && rec && rec.checked) || (state.mode === 'exam' && state.submitted);
+        if (hasVal) answered++;
+        if (isGraded) {
+          if (hasVal && isP3Correct(q, rec.value)) { correct++; p3Correct++; }
+          else { wrong++; }
+        }
+      });
+
+      return { total, answered, correct, wrong, p1Correct, p2Correct, p3Correct };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('toast-enter');
+      }, 2200);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderDataTable(title, headers, rows, source) {
+      let html = `<div class="my-3 overflow-x-auto">`;
+      if (title) {
+        html += `<div class="text-xs sm:text-sm font-bold text-center text-slate-800 mb-2">${escapeHtml(title)}</div>`;
+      }
+      html += `<table class="data-table"><thead><tr>`;
+      headers.forEach(h => { html += `<th>${escapeHtml(h)}</th>`; });
+      html += `</tr></thead><tbody>`;
+      rows.forEach((row, rIdx) => {
+        const isBold = rIdx === 0 && row[0] === 'Tổng số';
+        html += `<tr class="${isBold ? 'font-bold bg-slate-50' : ''}">`;
+        row.forEach(cell => { html += `<td>${escapeHtml(cell)}</td>`; });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      if (source) {
+        html += `<div class="text-xs italic text-slate-500 text-right mt-1.5">${escapeHtml(source)}</div>`;
+      }
+      html += `</div>`;
+      return html;
+    }
+
+    // ==================== RENDER ====================
+    function updateHeaderUI() {
+      const stats = computeStats();
+      document.getElementById('stat-answered').textContent = stats.answered;
+      document.getElementById('stat-total').textContent = stats.total;
+      document.getElementById('stat-correct').textContent = stats.correct;
+      document.getElementById('stat-wrong').textContent = stats.wrong;
+      document.getElementById('wrong-badge-count').textContent = stats.wrong;
+
+      const pct = stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0;
+      document.getElementById('progress-bar').style.width = pct + '%';
+
+      // Mode buttons
+      const btnInstant = document.getElementById('btn-mode-instant');
+      const btnExam = document.getElementById('btn-mode-exam');
+      if (state.mode === 'instant') {
+        btnInstant.className = 'px-2.5 py-1.5 rounded-md bg-white text-indigo-700 shadow-xs font-semibold transition-colors';
+        btnExam.className = 'px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-colors';
+      } else {
+        btnExam.className = 'px-2.5 py-1.5 rounded-md bg-white text-indigo-700 shadow-xs font-semibold transition-colors';
+        btnInstant.className = 'px-2.5 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition-colors';
+      }
+
+      // Shuffle / restore
+      const btnRestore = document.getElementById('btn-restore');
+      btnRestore.classList.toggle('hidden', !state.isShuffled);
+
+      // Submit button
+      const showSubmit = state.mode === 'exam' && !state.submitted;
+      document.getElementById('btn-submit-exam').classList.toggle('hidden', !showSubmit);
+      document.getElementById('bottom-submit-wrap').classList.toggle('hidden', !showSubmit);
+
+      // Filter wrong button
+      const btnWrong = document.getElementById('btn-filter-wrong');
+      if (state.onlyWrong) {
+        btnWrong.className = 'px-2.5 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-600 shadow-xs transition-colors';
+      } else {
+        btnWrong.className = 'px-2.5 py-1.5 rounded-lg bg-white text-rose-700 hover:bg-rose-50 border border-rose-200 transition-colors';
+      }
+
+      // Section tabs
+      document.querySelectorAll('.part-tab').forEach(btn => {
+        const active = btn.dataset.part === state.activePart;
+        btn.className = active
+          ? 'part-tab shrink-0 px-3 py-1.5 rounded-full border border-indigo-600 bg-indigo-600 text-white transition-colors'
+          : 'part-tab shrink-0 px-3 py-1.5 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors';
+      });
+
+      // Result banner
+      const banner = document.getElementById('result-banner');
+      if (state.mode === 'exam' && state.submitted) {
+        banner.classList.remove('hidden');
+        const percent = Math.round((stats.correct / stats.total) * 100);
+        document.getElementById('result-score-text').textContent = `${stats.correct} / ${stats.total} ý đúng (${percent}%)`;
+        document.getElementById('result-breakdown-text').textContent =
+          `Phần I: ${stats.p1Correct}/36 • Phần II: ${stats.p2Correct}/20 ý • Phần III: ${stats.p3Correct}/10`;
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderQuiz() {
+      updateHeaderUI();
+      const container = document.getElementById('quiz-container');
+      const partsHtml = [];
+      let visibleItemCount = 0;
+
+      const showP1 = state.activePart === 'all' || state.activePart === 'part1';
+      const showP2 = state.activePart === 'all' || state.activePart === 'part2';
+      const showP3 = state.activePart === 'all' || state.activePart === 'part3';
+      const showP4 = (state.activePart === 'all' || state.activePart === 'part4') && !state.onlyWrong;
+
+      // ---------- PART I ----------
+      if (showP1) {
+        const cards = [];
+        state.order.p1Order.forEach((qid, idx) => {
+          const q = p1Map[qid];
+          const selected = state.answersP1[q.id];
+          const isGraded = (state.mode === 'instant' && selected !== undefined) || (state.mode === 'exam' && state.submitted);
+          const isWrong = isGraded && selected !== q.answer;
+
+          if (state.onlyWrong && !isWrong) return;
+          visibleItemCount++;
+
+          const optKeys = state.order.p1OptionOrder[q.id] || ['A', 'B', 'C', 'D'];
+          const optionsHtml = optKeys.map((origKey, optIdx) => {
+            const optObj = q.options.find(o => o.key === origKey);
+            const displayLetter = LETTERS[optIdx];
+            const isSelected = selected === origKey;
+            const isCorrectOpt = origKey === q.answer;
+
+            let cls = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+            let badgeCls = 'bg-slate-100 text-slate-700';
+
+            if (isGraded) {
+              if (isCorrectOpt) {
+                cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-medium';
+                badgeCls = 'bg-emerald-600 text-white';
+              } else if (isSelected && !isCorrectOpt) {
+                cls = 'border-rose-500 bg-rose-50 text-rose-950';
+                badgeCls = 'bg-rose-600 text-white';
+              } else {
+                cls = 'border-slate-200 bg-white text-slate-500 opacity-80';
+              }
+            } else if (isSelected) {
+              cls = 'border-indigo-600 bg-indigo-50 text-indigo-950 font-medium';
+              badgeCls = 'bg-indigo-600 text-white';
+            }
+
+            return `
+              <button type="button"
+                data-action="pick-p1" data-qid="${q.id}" data-key="${origKey}"
+                class="option-btn w-full text-left flex items-start gap-3 p-3 rounded-xl border ${cls}">
+                <span class="shrink-0 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center mt-0.5 ${badgeCls}">${displayLetter}</span>
+                <span class="text-sm leading-relaxed">${escapeHtml(optObj.text)}</span>
+              </button>
+            `;
+          }).join('');
+
+          const displayNum = state.isShuffled ? `${idx + 1} <span class="text-xs font-normal text-slate-400">(Gốc: Câu ${q.num})</span>` : q.num;
+          let statusBadge = '';
+          if (isGraded) {
+            statusBadge = selected === q.answer
+              ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Đúng</span>`
+              : `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">${selected ? 'Sai' : 'Chưa chọn'}</span>`;
+          }
+
+          cards.push(`
+            <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <h3 class="text-sm sm:text-base font-semibold text-slate-900 leading-snug">
+                  <span class="text-indigo-700">Câu ${displayNum}:</span> ${escapeHtml(q.question)}
+                </h3>
+                ${statusBadge}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${optionsHtml}
+              </div>
+              ${isGraded ? `
+                <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+                  <strong class="text-slate-900">Giải thích:</strong> ${escapeHtml(q.explain)}
+                </div>
+              ` : ''}
+            </article>
+          `);
+        });
+
+        if (cards.length > 0) {
+          partsHtml.push(`
+            <section class="space-y-3.5">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm sm:text-base font-bold text-slate-900 uppercase tracking-wide">
+                  Phần I. Trắc nghiệm nhiều phương án lựa chọn (${cards.length} câu)
+                </h2>
+              </div>
+              ${cards.join('')}
+            </section>
+          `);
+        }
+      }
+
+      // ---------- PART II ----------
+      if (showP2) {
+        const cards = [];
+        state.order.p2Order.forEach((qid, idx) => {
+          const q = p2Map[qid];
+          const ansMap = state.answersP2[q.id] || {};
+          const filteredItems = q.items.filter(item => {
+            if (!state.onlyWrong) return true;
+            const userAns = ansMap[item.key];
+            const isGraded = (state.mode === 'instant' && userAns !== undefined) || (state.mode === 'exam' && state.submitted);
+            return isGraded && userAns !== item.answer;
+          });
+
+          if (filteredItems.length === 0) return;
+          visibleItemCount += filteredItems.length;
+
+          const itemsHtml = filteredItems.map(item => {
+            const userAns = ansMap[item.key];
+            const isGraded = (state.mode === 'instant' && userAns !== undefined) || (state.mode === 'exam' && state.submitted);
+            const isCorrect = isGraded && userAns === item.answer;
+
+            const btnClass = (val) => {
+              const picked = userAns === val;
+              if (isGraded) {
+                if (item.answer === val) return 'bg-emerald-600 text-white border-emerald-600 font-semibold';
+                if (picked && item.answer !== val) return 'bg-rose-600 text-white border-rose-600 font-semibold';
+                return 'bg-white text-slate-400 border-slate-200';
+              }
+              return picked
+                ? 'bg-indigo-600 text-white border-indigo-600 font-semibold'
+                : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50';
+            };
+
+            return `
+              <div class="p-3 rounded-xl border ${isGraded ? (isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40') : 'border-slate-200 bg-slate-50/50'}">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div class="text-sm text-slate-800 leading-relaxed">
+                    <span class="font-bold text-indigo-700">${item.key})</span> ${escapeHtml(item.text)}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" data-action="pick-p2" data-qid="${q.id}" data-sub="${item.key}" data-val="true"
+                      class="px-3 py-1.5 rounded-lg text-xs border transition-colors ${btnClass(true)}">Đúng</button>
+                    <button type="button" data-action="pick-p2" data-qid="${q.id}" data-sub="${item.key}" data-val="false"
+                      class="px-3 py-1.5 rounded-lg text-xs border transition-colors ${btnClass(false)}">Sai</button>
+                  </div>
+                </div>
+                ${isGraded ? `<div class="mt-2 text-xs text-slate-600">${escapeHtml(item.explain)}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+
+          const displayNum = state.isShuffled ? `${idx + 1} <span class="text-xs font-normal text-slate-400">(Gốc: Câu ${q.num})</span>` : q.num;
+          cards.push(`
+            <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+              <h3 class="text-sm sm:text-base font-semibold text-slate-900 mb-2">
+                <span class="text-indigo-700">Câu ${displayNum}:</span> ${escapeHtml(q.intro)}
+              </h3>
+              ${q.quote ? `<blockquote class="p-3.5 rounded-xl bg-amber-50/60 border-l-4 border-amber-400 text-sm italic text-slate-800 mb-3 leading-relaxed">${escapeHtml(q.quote)}</blockquote>` : ''}
+              ${q.tableRows ? renderDataTable(q.tableTitle, q.tableHeaders, q.tableRows, q.tableSource) : ''}
+              <div class="space-y-2 mt-3">${itemsHtml}</div>
+            </article>
+          `);
+        });
+
+        if (cards.length > 0) {
+          partsHtml.push(`
+            <section class="space-y-3.5">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 uppercase tracking-wide">
+                Phần II. Trắc nghiệm Đúng - Sai (${cards.length} câu)
+              </h2>
+              ${cards.join('')}
+            </section>
+          `);
+        }
+      }
+
+      // ---------- PART III ----------
+      if (showP3) {
+        const cards = [];
+        state.order.p3Order.forEach((qid, idx) => {
+          const q = p3Map[qid];
+          const rec = state.answersP3[q.id] || { value: '', checked: false };
+          const isGraded = (state.mode === 'instant' && rec.checked) || (state.mode === 'exam' && state.submitted);
+          const isCorrect = isGraded && isP3Correct(q, rec.value);
+          const isWrong = isGraded && !isCorrect;
+
+          if (state.onlyWrong && !isWrong) return;
+          visibleItemCount++;
+
+          const displayNum = state.isShuffled ? `${idx + 1} <span class="text-xs font-normal text-slate-400">(Gốc: Câu ${q.num})</span>` : q.num;
+          let inputBorder = 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-500';
+          if (isGraded) {
+            inputBorder = isCorrect ? 'border-emerald-500 bg-emerald-50/50 text-emerald-900' : 'border-rose-500 bg-rose-50/50 text-rose-900';
+          }
+
+          cards.push(`
+            <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${escapeHtml(q.tag)}</span>
+                ${isGraded ? (isCorrect
+                  ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Đúng</span>`
+                  : `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Đáp án: ${escapeHtml(q.displayAnswer)} ${escapeHtml(q.unit)}</span>`) : ''}
+              </div>
+              ${q.tableRows ? renderDataTable(q.tableTitle, q.tableHeaders, q.tableRows, null) : ''}
+              <h3 class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed mb-3">
+                <strong class="text-indigo-700">Câu ${displayNum}:</strong> ${escapeHtml(q.question)}
+              </h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="relative flex-1 min-w-[160px] max-w-xs">
+                  <input type="text" inputmode="decimal"
+                    data-action="input-p3" data-qid="${q.id}"
+                    value="${escapeHtml(rec.value)}"
+                    placeholder="Nhập số (VD: ${escapeHtml(q.displayAnswer)})"
+                    class="w-full px-3.5 py-2 rounded-xl border text-sm font-medium outline-none focus:ring-2 ${inputBorder}" />
+                </div>
+                <span class="text-sm font-medium text-slate-500">${escapeHtml(q.unit)}</span>
+                ${state.mode === 'instant' ? `
+                  <button type="button" data-action="check-p3" data-qid="${q.id}"
+                    class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-semibold hover:bg-indigo-700 transition-colors">
+                    Kiểm tra
+                  </button>
+                ` : ''}
+              </div>
+              ${isGraded ? `
+                <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700">
+                  <strong class="text-slate-900">Cách tính:</strong> ${escapeHtml(q.formula)}
+                </div>
+              ` : ''}
+            </article>
+          `);
+        });
+
+        if (cards.length > 0) {
+          partsHtml.push(`
+            <section class="space-y-3.5">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900 uppercase tracking-wide">
+                Phần III. Trắc nghiệm trả lời ngắn (${cards.length} câu)
+              </h2>
+              ${cards.join('')}
+            </section>
+          `);
+        }
+      }
+
+      // ---------- PART IV ----------
+      if (showP4) {
+        const cards = PART4_ORIGIN.map(q => {
+          visibleItemCount++;
+          const isOpen = !!state.openRubricP4[q.id];
+          const noteVal = state.notesP4[q.id] || '';
+          const rubricHtml = q.rubric.map(block => `
+            <div class="mb-2.5 last:mb-0">
+              <div class="font-semibold text-slate-900 text-sm">• ${escapeHtml(block.title)}:</div>
+              <ul class="list-disc pl-5 mt-1 space-y-1 text-sm text-slate-700">
+                ${block.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+              </ul>
+            </div>
+          `).join('');
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+              <h3 class="text-sm sm:text-base font-semibold text-slate-900 leading-snug mb-3">
+                <span class="text-indigo-700">Câu ${q.num}:</span> ${escapeHtml(q.question)}
+              </h3>
+              <textarea rows="4" data-action="note-p4" data-qid="${q.id}"
+                placeholder="Ghi nhanh dàn ý hoặc câu trả lời của bạn để tự đối chiếu với hướng dẫn chấm..."
+                class="w-full p-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">${escapeHtml(noteVal)}</textarea>
+              <div class="mt-2.5 flex items-center justify-between">
+                <button type="button" data-action="toggle-p4" data-qid="${q.id}"
+                  class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold ${isOpen ? 'bg-slate-200 text-slate-800' : 'bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100'} transition-colors">
+                  ${isOpen ? 'Ẩn hướng dẫn chấm' : 'Xem hướng dẫn chấm'}
+                </button>
+              </div>
+              ${isOpen ? `
+                <div class="mt-3 p-4 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                  <div class="text-xs font-bold uppercase tracking-wide text-emerald-800 mb-2">Hướng dẫn chấm (Nội dung cần đạt)</div>
+                  ${rubricHtml}
+                </div>
+              ` : ''}
+            </article>
+          `;
+        });
+
+        partsHtml.push(`
+          <section class="space-y-3.5">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900 uppercase tracking-wide">
+              Phần IV. Câu hỏi tự luận (2 câu)
+            </h2>
+            ${cards.join('')}
+          </section>
+        `);
+      }
+
+      if (visibleItemCount === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+            <div class="text-base font-semibold text-slate-800">
+              ${state.onlyWrong ? 'Không có câu sai nào trong mục này!' : 'Không có câu hỏi để hiển thị.'}
+            </div>
+            <p class="text-sm text-slate-500 mt-1">
+              ${state.onlyWrong ? 'Tuyệt vời! Bạn có thể tắt bộ lọc "Chỉ xem câu sai" để tiếp tục ôn tập.' : ''}
+            </p>
+            ${state.onlyWrong ? `
+              <button type="button" id="btn-clear-wrong-filter" class="mt-4 px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">
+                Hiện lại tất cả câu hỏi
+              </button>
+            ` : ''}
+          </div>
+        `;
+        const clearBtn = document.getElementById('btn-clear-wrong-filter');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            state.onlyWrong = false;
+            saveState();
+            renderQuiz();
+          });
+        }
+      } else {
+        container.innerHTML = partsHtml.join('');
+      }
+    }
+
+    // ==================== EVENTS ====================
+    document.getElementById('quiz-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const qid = btn.dataset.qid;
+
+      if (action === 'pick-p1') {
+        if (state.mode === 'exam' && state.submitted) return;
+        state.answersP1[qid] = btn.dataset.key;
+        saveState();
+        renderQuiz();
+      } else if (action === 'pick-p2') {
+        if (state.mode === 'exam' && state.submitted) return;
+        if (!state.answersP2[qid]) state.answersP2[qid] = {};
+        state.answersP2[qid][btn.dataset.sub] = btn.dataset.val === 'true';
+        saveState();
+        renderQuiz();
+      } else if (action === 'check-p3') {
+        const input = document.querySelector(`input[data-action="input-p3"][data-qid="${qid}"]`);
+        const val = input ? input.value : '';
+        if (!val.trim()) {
+          showToast('Hãy nhập đáp án số trước khi kiểm tra.');
+          return;
+        }
+        state.answersP3[qid] = { value: val, checked: true };
+        saveState();
+        renderQuiz();
+      } else if (action === 'toggle-p4') {
+        state.openRubricP4[qid] = !state.openRubricP4[qid];
+        saveState();
+        renderQuiz();
+      }
+    });
+
+    document.getElementById('quiz-container').addEventListener('input', (e) => {
+      const el = e.target;
+      const action = el.dataset.action;
+      const qid = el.dataset.qid;
+      if (!action || !qid) return;
+
+      if (action === 'input-p3') {
+        const prev = state.answersP3[qid] || { value: '', checked: false };
+        state.answersP3[qid] = { value: el.value, checked: state.mode === 'instant' ? false : prev.checked };
+        saveState();
+        updateHeaderUI();
+      } else if (action === 'note-p4') {
+        state.notesP4[qid] = el.value;
+        saveState();
+      }
+    });
+
+    document.getElementById('quiz-container').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.dataset.action === 'input-p3' && state.mode === 'instant') {
+        const qid = e.target.dataset.qid;
+        if (!e.target.value.trim()) return;
+        state.answersP3[qid] = { value: e.target.value, checked: true };
+        saveState();
+        renderQuiz();
+      }
+    });
+
+    // Mode toggles
+    document.getElementById('btn-mode-instant').addEventListener('click', () => {
+      if (state.mode === 'instant') return;
+      state.mode = 'instant';
+      state.submitted = false;
+      saveState();
+      renderQuiz();
+      showToast('Đã chuyển sang: Làm tới đâu chấm tới đó');
+    });
+
+    document.getElementById('btn-mode-exam').addEventListener('click', () => {
+      if (state.mode === 'exam') return;
+      state.mode = 'exam';
+      state.submitted = false;
+      state.onlyWrong = false;
+      saveState();
+      renderQuiz();
+      showToast('Đã chuyển sang: Nộp bài mới chấm');
+    });
+
+    // Shuffle & Restore
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      const p1Order = shuffleArray(PART1_ORIGIN.map(q => q.id));
+      const p1OptionOrder = {};
+      PART1_ORIGIN.forEach(q => {
+        p1OptionOrder[q.id] = shuffleArray(['A', 'B', 'C', 'D']);
+      });
+      const p2Order = shuffleArray(PART2_ORIGIN.map(q => q.id));
+      const p3Order = shuffleArray(PART3_ORIGIN.map(q => q.id));
+      state.order = { p1Order, p1OptionOrder, p2Order, p3Order };
+      state.isShuffled = true;
+      saveState();
+      renderQuiz();
+      showToast('Đã trộn thứ tự câu hỏi và đáp án A/B/C/D!');
+    });
+
+    document.getElementById('btn-restore').addEventListener('click', () => {
+      state.order = buildDefaultOrder();
+      state.isShuffled = false;
+      saveState();
+      renderQuiz();
+      showToast('Đã khôi phục thứ tự đề gốc.');
+    });
+
+    // Wrong filter
+    document.getElementById('btn-filter-wrong').addEventListener('click', () => {
+      state.onlyWrong = !state.onlyWrong;
+      saveState();
+      renderQuiz();
+    });
+
+    // Section tabs
+    document.getElementById('section-tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.part-tab');
+      if (!tab) return;
+      state.activePart = tab.dataset.part;
+      saveState();
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Submit exam
+    function submitExam() {
+      state.submitted = true;
+      saveState();
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Đã nộp bài và chấm điểm toàn bộ!');
+    }
+    document.getElementById('btn-submit-exam').addEventListener('click', submitExam);
+    document.getElementById('btn-submit-exam-bottom').addEventListener('click', submitExam);
+
+    document.getElementById('btn-banner-wrong').addEventListener('click', () => {
+      state.onlyWrong = true;
+      state.activePart = 'all';
+      saveState();
+      renderQuiz();
+    });
+
+    // Reset modal
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('btn-reset').addEventListener('click', openResetModal);
+    document.getElementById('btn-banner-retry').addEventListener('click', openResetModal);
+    document.getElementById('btn-cancel-reset').addEventListener('click', closeResetModal);
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      state.answersP1 = {};
+      state.answersP2 = {};
+      state.answersP3 = {};
+      state.notesP4 = {};
+      state.openRubricP4 = {};
+      state.submitted = false;
+      state.onlyWrong = false;
+      saveState();
+      closeResetModal();
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Đã làm mới toàn bộ bài làm.');
+    });
+
+    // Init
+    loadState();
+    renderQuiz();
+  </script>
+</body>
+</html>
